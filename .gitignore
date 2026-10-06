@@ -1,4 +1,25 @@
+# Virtual environment
 .venv/
+env/
+venv/
+
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment secrets
 .env
+
+# Airflow runtime logs & sqlite
+logs/
+airflow.db
+airflow.cfg
+
+# dbt generated files
+etl_transforms/target/
+etl_transforms/dbt_packages/
+etl_transforms/logs/
+target/
+dbt_packages/

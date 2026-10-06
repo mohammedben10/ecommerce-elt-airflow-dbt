@@ -1,12 +1,28 @@
-dbt testversion: 2
+version: 2
 
 models:
   - name: staging_products
+    description: "Cleaned and filtered raw product catalog"
     columns:
       - name: id
+        description: "Primary key of the product"
         tests:
           - unique
           - not_null
       - name: price
+        description: "Unit price of the product"
+        tests:
+          - not_null
+
+  - name: category_summary
+    description: "Aggregated metrics per product category"
+    columns:
+      - name: category
+        description: "Product category name"
+        tests:
+          - unique
+          - not_null
+      - name: product_count
+        description: "Number of products in the category"
         tests:
           - not_null

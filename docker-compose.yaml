@@ -98,6 +98,8 @@ services:
       POSTGRES_USER: airflow
       POSTGRES_PASSWORD: airflow
       POSTGRES_DB: airflow
+    ports:
+      - "5432:5432"
     volumes:
       - postgres-db-volume:/var/lib/postgresql/data
     healthcheck:
@@ -105,6 +107,21 @@ services:
       interval: 10s
       retries: 5
       start_period: 5s
+    restart: always
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=airflow
+      - DB_PASSWORD=airflow
+      - DB_NAME=airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: always
 
   redis:
