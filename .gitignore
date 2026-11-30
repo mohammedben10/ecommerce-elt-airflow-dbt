@@ -44,3 +44,6 @@ data/*.parquet
 .idea/
 .DS_Store
 Thumbs.db
+
+# dbt local telemetry id
+dbt/.user.yml
