@@ -8,6 +8,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements-airflow.txt /tmp/requirements-airflow.txt
-RUN pip install --no-cache-dir -r /tmp/requirements-airflow.txt
 
+# The Airflow image requires pip installs as the `airflow` user
 USER airflow
+RUN pip install --no-cache-dir -r /tmp/requirements-airflow.txt
