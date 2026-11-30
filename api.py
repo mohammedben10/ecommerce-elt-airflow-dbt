@@ -1,5 +1,6 @@
 import os
 import psycopg
+from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, status
@@ -17,9 +18,13 @@ def get_db_config() -> str:
     db_port = os.getenv("DB_PORT", "5432")
     db_sslmode = os.getenv("DB_SSLMODE", "prefer")
 
-    return (
-        f"dbname={db_name} user={db_user} password={db_password} "
-        f"host={db_host} port={db_port} sslmode={db_sslmode}"
+    return make_conninfo(
+        dbname=db_name,
+        user=db_user,
+        password=db_password,
+        host=db_host,
+        port=db_port,
+        sslmode=db_sslmode,
     )
 
 
