@@ -10,6 +10,7 @@ ecommerce_elt:
       user: "{{ env_var('DB_USER', 'postgres') }}"
       password: "{{ env_var('DB_PASSWORD', '') }}"
       dbname: "{{ env_var('DB_NAME', 'analytics') }}"
+      sslmode: "{{ env_var('DB_SSLMODE', 'prefer') }}"
       # Models land in public so the FastAPI service can query them directly.
       # Swap to `analytics` if you want a dedicated schema (then update the API SQL).
       schema: public

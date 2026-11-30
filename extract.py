@@ -13,8 +13,12 @@ def get_db_config() -> str:
     db_password = os.getenv("DB_PASSWORD", "")
     db_host = os.getenv("DB_HOST", "localhost")
     db_port = os.getenv("DB_PORT", "5432")
+    db_sslmode = os.getenv("DB_SSLMODE", "prefer")
 
-    return f"dbname={db_name} user={db_user} password={db_password} host={db_host} port={db_port}"
+    return (
+        f"dbname={db_name} user={db_user} password={db_password} "
+        f"host={db_host} port={db_port} sslmode={db_sslmode}"
+    )
 
 
 def init_raw_table(conn) -> None:
