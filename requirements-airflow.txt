@@ -1,5 +1,6 @@
 # Runtime deps injected into the Airflow image (pipeline tasks + dbt)
-dbt-postgres>=1.8,<2.0
+# Pinned to a stable dbt line to avoid prerelease resolution.
+dbt-postgres>=1.9,<1.10
 requests>=2.31.0
 psycopg[binary]>=3.1.18
 python-dotenv>=1.0.0
