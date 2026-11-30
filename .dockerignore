@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+logs
+.env
+.env.*
+!.env.example
+dbt/target
+dbt/dbt_packages
+dbt/logs
+.DS_Store

@@ -1,0 +1,13 @@
+# Airflow image extended with the ELT runtime (dbt + Postgres driver).
+# Pinned to the same Airflow version as docker-compose.yaml.
+FROM apache/airflow:3.3.2
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-airflow.txt /tmp/requirements-airflow.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-airflow.txt
+
+USER airflow

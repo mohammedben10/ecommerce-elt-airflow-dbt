@@ -1,0 +1,17 @@
+# dbt connection profile — everything is read from environment variables so the
+# same profile works locally, inside Docker Compose, and in CI.
+ecommerce_elt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DB_HOST', 'localhost') }}"
+      port: "{{ env_var('DB_PORT', '5432') | int }}"
+      user: "{{ env_var('DB_USER', 'postgres') }}"
+      password: "{{ env_var('DB_PASSWORD', '') }}"
+      dbname: "{{ env_var('DB_NAME', 'analytics') }}"
+      # Models land in public so the FastAPI service can query them directly.
+      # Swap to `analytics` if you want a dedicated schema (then update the API SQL).
+      schema: public
+      threads: 2
+      keepalives_idle: 0

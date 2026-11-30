@@ -1,0 +1,27 @@
+# Deploys only the FastAPI analytics service (the Airflow/Kafka stack stays local
+# or on a VM — free PaaS tiers cannot host multi-container Airflow reliably).
+#
+# Point DB_* at any managed Postgres (Neon, Supabase, Render Postgres) that the
+# pipeline has already populated.
+services:
+  - type: web
+    name: ecommerce-elt-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: analytics
+      - key: DB_SSLMODE
+        value: require

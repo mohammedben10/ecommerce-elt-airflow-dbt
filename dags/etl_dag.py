@@ -1,78 +1,53 @@
 """
 Apache Airflow DAG: E-Commerce ELT Pipeline
 ===========================================
-Orchestrates:
-1. Extract & Load: Ingest products from FakeStore API into raw_products
-2. Transform: Build staging_products view and aggregate category_summary
-3. Validate: Data quality check ensuring transformed tables contain records
+Orchestrates the end-to-end ELT flow:
+
+1. extract_and_load : pull products from the FakeStore API and UPSERT them
+                      into the warehouse `raw_products` table.
+2. run_dbt          : execute the dbt project (`dbt run` + `dbt test`) to build
+                      `staging_products` and the `category_summary` mart.
+3. validate         : data-quality gate on the published mart.
+
+The DAG is intentionally thin: all transformation logic lives in dbt, so it is
+version-controlled, testable, and runnable outside Airflow.
 """
 
-from datetime import datetime, timedelta
-import os
 import sys
+from datetime import datetime, timedelta
+
 from airflow import DAG
+from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 
-# Ensure project root is available to import pipeline logic
+# Make the project root importable inside the Airflow container
 sys.path.append("/opt/airflow/project")
+
+DBT_DIR = "/opt/airflow/dbt"
 
 
 def task_extract_and_load():
-    """Extract products from API and load into raw_products table."""
+    """Extract products from the API and load them into `raw_products`."""
     from extract import extract_and_load
+
     count = extract_and_load()
-    print(f"Airflow Task: Ingested {count} records into raw_products.")
-
-
-def task_run_transform():
-    """Execute SQL transformations for staging and category analytics."""
-    import psycopg
-    from extract import get_db_config
-
-    with psycopg.connect(get_db_config()) as conn:
-        with conn.cursor() as cur:
-            # 1. Staging model
-            cur.execute("""
-                CREATE OR REPLACE VIEW staging_products AS
-                SELECT
-                    id,
-                    title,
-                    price,
-                    category,
-                    rating_rate,
-                    rating_count
-                FROM raw_products
-                WHERE price > 0;
-            """)
-
-            # 2. Category summary model
-            cur.execute("""
-                DROP TABLE IF EXISTS category_summary CASCADE;
-                CREATE TABLE category_summary AS
-                SELECT
-                    category,
-                    AVG(price) AS avg_price,
-                    COUNT(*) AS product_count
-                FROM staging_products
-                GROUP BY category;
-            """)
-            conn.commit()
-
-    print("Airflow Task: Transformed staging_products and category_summary successfully.")
+    print(f"Airflow Task: ingested {count} records into raw_products.")
 
 
 def task_validate_data():
-    """Perform a data quality check on the final analytics table."""
+    """Fail the run if the dbt mart is empty."""
     import psycopg
+
     from extract import get_db_config
 
     with psycopg.connect(get_db_config()) as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT COUNT(*) FROM category_summary;")
             count = cur.fetchone()[0]
-            if count == 0:
-                raise ValueError("Data Quality Alert: category_summary is empty!")
-            print(f"Airflow Task: Data quality check passed. Found {count} categories.")
+
+    if count == 0:
+        raise ValueError("Data quality alert: category_summary is empty.")
+    print(f"Airflow Task: data quality check passed — {count} categories.")
 
 
 default_args = {
@@ -86,11 +61,11 @@ default_args = {
 with DAG(
     "ecommerce_elt_pipeline",
     default_args=default_args,
-    description="Automated ELT pipeline for e-commerce catalog ingestion and analytics",
+    description="Extract → load → dbt transform → validate e-commerce analytics",
     schedule="@daily",
     start_date=datetime(2026, 1, 1),
     catchup=False,
-    tags=["elt", "ecommerce", "dbt", "fastapi"],
+    tags=["elt", "ecommerce", "dbt", "airflow"],
 ) as dag:
 
     extract_task = PythonOperator(
@@ -98,9 +73,15 @@ with DAG(
         python_callable=task_extract_and_load,
     )
 
-    transform_task = PythonOperator(
-        task_id="transform_analytics",
-        python_callable=task_run_transform,
+    # All transformation logic is owned by dbt (models/staging + models/marts)
+    dbt_task = BashOperator(
+        task_id="run_dbt",
+        bash_command=(
+            f"cd {DBT_DIR} && "
+            "dbt run --profiles-dir . --project-dir . && "
+            "dbt test --profiles-dir . --project-dir ."
+        ),
+        append_env=True,
     )
 
     validate_task = PythonOperator(
@@ -108,4 +89,4 @@ with DAG(
         python_callable=task_validate_data,
     )
 
-    extract_task >> transform_task >> validate_task
+    extract_task >> dbt_task >> validate_task

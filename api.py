@@ -20,8 +20,8 @@ def get_db_config() -> str:
 
 
 app = FastAPI(
-    title="ETL Platform Analytics API",
-    description="REST API serving transformed e-commerce product metrics and category summaries.",
+    title="E-Commerce ELT Analytics API",
+    description="REST API serving dbt-transformed e-commerce product metrics and category summaries.",
     version="1.0.0",
 )
 

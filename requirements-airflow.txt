@@ -1,0 +1,10 @@
+# Runtime deps injected into the Airflow image (pipeline tasks + dbt)
+dbt-postgres>=1.8,<2.0
+requests>=2.31.0
+psycopg[binary]>=3.1.18
+python-dotenv>=1.0.0
+
+# Providers required by docker-compose.yaml (CeleryExecutor + FAB auth manager).
+# Pinned loosely; pip resolves compatible versions against the installed Airflow.
+apache-airflow-providers-celery
+apache-airflow-providers-fab

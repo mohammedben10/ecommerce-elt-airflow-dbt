@@ -5,5 +5,5 @@ SELECT
     category,
     rating_rate,
     rating_count
-FROM raw_products
+FROM {{ source('raw', 'raw_products') }}
 WHERE price > 0

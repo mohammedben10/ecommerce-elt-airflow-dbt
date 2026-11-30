@@ -1,7 +1,7 @@
-# Virtual environment
+# Virtual environments
 .venv/
-env/
 venv/
+env/
 
 # Python cache
 __pycache__/
@@ -9,17 +9,38 @@ __pycache__/
 *$py.class
 .pytest_cache/
 
-# Environment secrets
+# Secrets — never commit
 .env
+.env.*
+!.env.example
 
-# Airflow runtime logs & sqlite
+# Airflow runtime
 logs/
 airflow.db
 airflow.cfg
+plugins/__pycache__/
 
-# dbt generated files
-etl_transforms/target/
-etl_transforms/dbt_packages/
-etl_transforms/logs/
+# dbt generated artefacts
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
 target/
 dbt_packages/
+
+# Raw / generated data
+data/raw/
+data/*.csv
+data/*.parquet
+
+# Model weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

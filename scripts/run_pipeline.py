@@ -86,10 +86,15 @@ def main():
         total_extracted = extract_and_load()
 
         # Step 2: Transform (attempt dbt if installed, fallback to direct SQL)
-        dbt_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "etl_transforms"))
+        dbt_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "dbt"))
         dbt_ran = False
         try:
-            res = subprocess.run(["dbt", "run", "--project-dir", dbt_dir], capture_output=True, text=True, timeout=15)
+            res = subprocess.run(
+                ["dbt", "run", "--project-dir", dbt_dir, "--profiles-dir", dbt_dir],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
             if res.returncode == 0:
                 print("[✓] dbt transformations completed successfully.")
                 dbt_ran = True
