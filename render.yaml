@@ -22,6 +22,6 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: DB_NAME
-        value: analytics
+        sync: false
       - key: DB_SSLMODE
         value: require
